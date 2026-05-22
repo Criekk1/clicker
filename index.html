@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Кликер — счётчик кликов</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 30px 50px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .counter {
+            font-size: 8rem;
+            font-weight: 800;
+            color: #FFCC66;
+            text-shadow: 0 0 20px rgba(255, 204, 102, 0.3);
+            margin: 30px 0;
+            font-family: monospace;
+            letter-spacing: 5px;
+        }
+
+        .click-btn {
+            background: radial-gradient(circle at 30% 10%, #FFB347, #FF8C00);
+            border: none;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 20px auto;
+            cursor: pointer;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), 0 0 0 5px rgba(255, 200, 100, 0.3) inset, 0 0 0 8px rgba(255, 255, 255, 0.1) inset;
+            transition: transform 0.08s linear, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .click-btn:active {
+            transform: scale(0.94);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 0 5px rgba(255, 200, 100, 0.3) inset;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 40px;
+            padding: 12px 20px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #FFE3B0;
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 150, 50, 0.5);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #FFD48A;
+            cursor: pointer;
+            transition: 0.1s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.97);
+            background: rgba(255, 100, 50, 0.2);
+        }
+
+        .click-effect {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2rem;
+            font-weight: bold;
+            animation: floatUp 0.5s ease-out forwards;
+            z-index: 100;
+            color: #FFD700;
+            text-shadow: 0 0 5px orange;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0px) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+        }
+
+        footer {
+            margin-top: 25px;
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        @media (max-width: 500px) {
+            .app { padding: 30px 20px 40px; }
+            .counter { font-size: 5rem; }
+            .click-btn { width: 160px; height: 160px; font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>🐾 КЛИКЕР</h1>
+    
+    <div class="counter" id="counterDisplay">0</div>
+    
+    <div class="click-btn" id="clickBtn">
+        👆
+    </div>
+    
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">ВСЕГО КЛИКОВ</div>
+            <div class="stat-value" id="totalClicks">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">ЗА СЕССИЮ</div>
+            <div class="stat-value" id="sessionClicks">0</div>
+        </div>
+    </div>
+    
+    <button class="reset-btn" id="resetBtn">🔄 СБРОСИТЬ СЧЁТЧИК</button>
+    <footer>Просто нажимай на кнопку 👆</footer>
+</div>
+
+<script>
+    // ----- КЛИКЕР -----
+    
+    // Загрузка сохранённых данных
+    let totalClicks = localStorage.getItem('clicker_total') ? parseInt(localStorage.getItem('clicker_total')) : 0;
+    let sessionClicks = 0;
+    let currentDisplay = 0;
+    
+    // Элементы DOM
+    const counterDisplay = document.getElementById('counterDisplay');
+    const totalClicksSpan = document.getElementById('totalClicks');
+    const sessionClicksSpan = document.getElementById('sessionClicks');
+    const clickBtn = document.getElementById('clickBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    // Обновление интерфейса
+    function updateUI() {
+        counterDisplay.innerText = currentDisplay;
+        totalClicksSpan.innerText = totalClicks;
+        sessionClicksSpan.innerText = sessionClicks;
+        
+        // Сохраняем общее количество кликов
+        localStorage.setItem('clicker_total', totalClicks);
+    }
+    
+    // Эффект "+1" в месте клика
+    function createPlusEffect(x, y) {
+        const effect = document.createElement('div');
+        effect.className = 'click-effect';
+        effect.innerText = '+1';
+        effect.style.left = `${x - 20}px`;
+        effect.style.top = `${y - 30}px`;
+        effect.style.fontSize = '2rem';
+        document.body.appendChild(effect);
+        setTimeout(() => effect.remove(), 500);
+    }
+    
+    // Клик по кнопке
+    function handleClick(e) {
+        // Увеличиваем счётчики
+        currentDisplay++;
+        totalClicks++;
+        sessionClicks++;
+        
+        updateUI();
+        
+        // Эффект "+1" в месте клика
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+        createPlusEffect(clientX, clientY);
+        
+        // Визуальная обратная связь (вибрация на телефонах)
+        if (navigator.vibrate) navigator.vibrate(20);
+        
+        // Анимация нажатия уже есть в CSS (.click-btn:active)
+    }
+    
+    // Сброс счётчика сессии
+    function resetSession() {
+        if (currentDisplay === 0 && sessionClicks === 0) return;
+        
+        if (confirm('Сбросить текущий счётчик? Общее количество кликов сохранится.')) {
+            currentDisplay = 0;
+            sessionClicks = 0;
+            updateUI();
+            
+            // Маленькая вибрация
+            if (navigator.vibrate) navigator.vibrate(30);
+        }
+    }
+    
+    // Полный сброс (включая общее количество)
+    function hardReset() {
+        if (confirm('СБРОСИТЬ ВСЁ? Обнулятся и общая статистика, и текущая. Отменить будет нельзя.')) {
+            totalClicks = 0;
+            currentDisplay = 0;
+            sessionClicks = 0;
+            updateUI();
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+    }
+    
+    // Назначаем обработчики
+    clickBtn.addEventListener('click', handleClick);
+    resetBtn.addEventListener('click', resetSession);
+    
+    // Дополнительно: двойной клик по счётчику для полного сброса (скрытая функция)
+    counterDisplay.addEventListener('dblclick', () => {
+        if (confirm('🔧 Полный сброс всей статистики?')) {
+            totalClicks = 0;
+            currentDisplay = 0;
+            sessionClicks = 0;
+            updateUI();
+        }
+    });
+    
+    // Инициализация
+    updateUI();
+</script>
+</body>
+</html>
